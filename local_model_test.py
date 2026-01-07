@@ -1,21 +1,25 @@
 """
-Example script for testing RLM with a local model (vLLM, Ollama, LM Studio, etc.)
+Example script for testing RLM with Ollama
 
 Before running this:
-1. Make sure your local model server is running
-2. Update the base_url below to match your server (e.g., http://localhost:8000/v1 for vLLM)
-3. Update the model_name to match your model
+1. Make sure Ollama is running on your laptop: ollama serve
+2. Update the model_name below to match your model
+3. If running this in a container/remote environment, you may need to update base_url
 """
 
 from rlm import RLM
 from rlm.logger import RLMLogger
 
-# Configure your local model settings here
+# Configure your Ollama settings here
 LOCAL_MODEL_CONFIG = {
-    "base_url": "http://localhost:8000/v1",  # Change this to your local server URL
-    "model_name": "gpt-oss",  # Change this to your model name
-    "api_key": "dummy",  # Local models usually don't need a real API key
+    "base_url": "http://localhost:11434/v1",  # Ollama's default OpenAI-compatible endpoint
+    "model_name": "gpt-oss",  # Change this to your model name (e.g., llama3.1, mistral, etc.)
+    "api_key": "dummy",  # Ollama doesn't need an API key
 }
+
+# If you're running this in Docker/remote and Ollama is on your host machine, try:
+# "base_url": "http://host.docker.internal:11434/v1",  # For Docker Desktop
+# OR use your laptop's local IP address (find with: ip addr show or ifconfig)
 
 # Optional: Set up logging to debug issues
 logger = RLMLogger(log_dir="./logs")
@@ -46,9 +50,14 @@ try:
 
 except Exception as e:
     print(f"\n❌ Error: {e}")
-    print("\nTroubleshooting tips:")
-    print("1. Is your local model server running?")
-    print("2. Check the base_url matches your server")
-    print("3. Verify the model_name is correct")
-    print("4. Try testing the endpoint directly with curl:")
-    print(f"   curl {LOCAL_MODEL_CONFIG['base_url']}/models")
+    print("\nTroubleshooting tips for Ollama:")
+    print("1. Is Ollama running? Run: ollama serve")
+    print("2. Check available models: ollama list")
+    print("3. Pull gpt-oss if needed: ollama pull gpt-oss")
+    print("4. Test the endpoint directly:")
+    print(f"   curl http://localhost:11434/api/tags")
+    print("5. If running in a container, you may need to use:")
+    print("   - http://host.docker.internal:11434/v1 (Docker Desktop)")
+    print("   - http://<your-laptop-ip>:11434/v1 (your actual IP)")
+    print("\n6. Make sure Ollama is configured to accept connections:")
+    print("   export OLLAMA_HOST=0.0.0.0:11434")
